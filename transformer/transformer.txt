@@ -1,0 +1,40 @@
+- https://jalammar.github.io/illustrated-transformer/
+
+1. Positional Encodings
+	X_i = X_i + posEnc(i)
+2. Embeddings to QKV values
+	X_q1 = X_1 * W_q 
+	X_k1 = X_1 * W_k 
+	X_v1 = X_1 * W_v 
+3. Self Attention
+	(X_1)
+	Score_X_1 = X_q1 * X_k1
+	Score_X_2 = X_q1 + X_k2
+	...
+	Scores /= sqrt(keyvect_dimension; number of individual values in key vector) 
+	Scores = softmax(Scores)
+	Z_1 = sigma(Values * Scores)
+4. Multi Head Attention
+	Z_1 = W0 * concat(1. 2. with 8 different W sets (total 24 W))	
+5. Add and Normalize
+	Z = normalize(X+Z) 
+	normalize(X) = 
+			p = mean(R_i)
+			o = 1/len(R_i) * sum(R_i_j - p)^2 
+			R_i_j = (R_i_j - p)/sqrt(o+1e-5)
+6. Feed Forward
+	Z = ReLU(Z * W1 + b1) * W2 + b2
+7. Normalize again
+8. Repeat decoder n=6 times
+9. Pass through encoder (same as decoder but self attention masks -inf for values ahead of current token) n=6 times
+10. Linear
+	Neural network converts embeddings to onehot logit matrix
+11. Softmax logit output
+12. Select corresponding word to highest logit value 
+13. Train and correct using backpropagation	
+	dw = eT * trainingValue
+	eT_n = out_n * (1 - out_n) * (target - out_n)
+	eT_i = out_i * (1 - out_i) * (w * eT_i+1)
+	n = last, i = arbitrary layer
+	
+	w' = w + dw
