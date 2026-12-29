@@ -6,7 +6,7 @@ source("common.r")
 
 commandArgs(trailingOnly = TRUE) -> args
 if(length(args) == 0) 
-	stop("No input provided")
+	stop("No input provided.\nUsage: wtv.r <corpus>")
 
 #########################################
 

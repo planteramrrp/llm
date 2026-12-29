@@ -11,10 +11,15 @@ source("transformer/gradient.r")
 source("transformer/transforme.r")
 source("word2vec/tokenize.r")
 
-readRDS("data/transformer.rds") -> model
-readRDS("data/embeddings.rds") -> embeddings
+commandArgs(trailingOnly = TRUE) -> args
+if(length(args) == 0)
+    stop("No input provided.\nUsage: chat.r <model.rds> <corpus>")
+if(length(args) == 1)
+	stop("Corpus not provided")
 
-rownames(embeddings) -> vocab
+readRDS(args[1]) -> model
+
+unique(scan(args[2], what="", sep="\n")) -> vocab
 vocab_init(vocab) -> vocab
 
 chat(model, vocab)

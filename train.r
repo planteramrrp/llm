@@ -15,7 +15,7 @@ source("lm/train.r")
 
 commandArgs(trailingOnly = TRUE) -> args
 if(length(args) == 0)
-    stop("No input provided")
+    stop("No input provided.\nUsage: train.r <corpus> <model.rds to continue training?>")
 
 scan(args[1], what="", sep="\n") -> corpus_raw
 unique(corpus_raw) -> vocab
@@ -31,6 +31,7 @@ model <- transformer_init(
 vocab_init(vocab) -> vocab
 unname(vocab $ word2id [corpus_raw] ) -> corpus
 
-readRDS("data/transformer.rds") -> model
+if(length(args) > 1)
+	readRDS(args[2]) -> model
 
 train(model, corpus, epochs = 100, lr = 2e-4, context = 64)
