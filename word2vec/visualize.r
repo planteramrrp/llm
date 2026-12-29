@@ -1,8 +1,6 @@
 # R -f will not allow running this
 # open REPL load this and call plot_near
 
-readRDS("embeddings.rds") -> W1
-
 plot_near <- function(target, W = W1, top = 20){
 
 	# find cosine similar values

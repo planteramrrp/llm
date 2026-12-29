@@ -24,9 +24,11 @@ vocab = length(corpus)
 tokens = length(ids)
 
 
-W1 <-  matrix(	runif(vocab * dimensions, -0.5, 0.5) / dimensions,
-				nrow = vocab,
-				ncol = dimensions)
+# W1 <-  matrix(	runif(vocab * dimensions, -0.5, 0.5) / dimensions,
+# 				nrow = vocab,
+# 				ncol = dimensions)
+
+W1 <- readRDS("data/embeddings.rds")
 
 W2 <-  matrix(	runif(vocab * dimensions, -0.5, 0.5) / dimensions,
 				nrow = dimensions,
@@ -62,6 +64,7 @@ train <- function(target, context){
 }
 
 start_time <- Sys.time()
+last_loss <- 1000
 
 # skip gram
 
@@ -71,7 +74,7 @@ for(epoch in 1:epochs){
 
 	cat("[")
 
-	last <- 0
+	last_ck <- 0
 
 	for( i in 1:tokens ){
 		target <- ids[i]
@@ -94,15 +97,19 @@ for(epoch in 1:epochs){
 
 		# logging progress
 		
-		if(i >= (last + tokens/80)){
+		if(i >= (last_ck + tokens/80)){
 			cat("=")	
-			last <- i
+			last_ck <- i
 		}
-	}
-	cat("] ETA:", eta(start_time, epoch, epochs), "s \n")
 
+	}
+
+	cat("] ETA:", eta(start_time, epoch, epochs), "s \n")
 	cat("Epoch ", epoch, " Mean Loss: ", loss/pairs, "\n")
 
-	saveRDS(W1, file="embeddings.rds")
+	saveRDS(W1, file="data/embeddings.rds")
 
+
+	if(loss/pairs <= 3 || last_loss - loss/pairs <= 0.0001) break
+	last_loss = loss/pairs
 }
